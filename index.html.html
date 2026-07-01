@@ -1,0 +1,2645 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hệ Thống Quản Lý Giáo Dục Thông Minh - BVU</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+      ::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #f1f1f1;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #c1c1c1;
+        border-radius: 10px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #a8a8a8;
+      }
+    </style>
+  </head>
+  <body
+    class="bg-gray-50 font-sans text-gray-800 antialiased h-screen flex flex-col overflow-hidden"
+  >
+    <div
+      id="toast-container"
+      class="fixed top-5 right-5 z-50 space-y-3 pointer-events-none"
+    ></div>
+
+    <div
+      id="class-details-modal"
+      class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center hidden opacity-0 transition-opacity duration-300"
+    >
+      <div
+        class="bg-white rounded-3xl p-6 w-full max-w-2xl shadow-2xl transform scale-95 transition-transform duration-300 max-h-[85vh] flex flex-col"
+      >
+        <div class="flex justify-between items-center pb-4 border-b">
+          <div>
+            <h3
+              id="modal-class-title"
+              class="text-xl font-black text-indigo-950"
+            >
+              Lớp Học
+            </h3>
+            <p
+              id="modal-class-teacher"
+              class="text-sm text-indigo-600 font-semibold mt-0.5"
+            >
+              Chủ nhiệm: ...
+            </p>
+          </div>
+          <button
+            id="btn-close-modal"
+            class="text-gray-400 hover:text-rose-500 text-lg p-2 rounded-xl hover:bg-gray-100 transition"
+          >
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+
+        <div class="my-3 relative">
+          <span
+            class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-gray-400"
+          >
+            <i class="fas fa-search text-xs"></i>
+          </span>
+          <input
+            type="text"
+            id="modal-search-student"
+            placeholder="Nhập tên học sinh để tìm kiếm nhanh..."
+            class="w-full pl-9 pr-4 py-2 border border-gray-200 rounded-xl text-xs outline-none focus:border-indigo-500 bg-gray-50 transition font-medium"
+          />
+        </div>
+
+        <div class="flex-1 overflow-y-auto py-2">
+          <h4
+            class="text-xs font-bold uppercase text-gray-400 tracking-wider mb-3"
+          >
+            Danh sách thành viên học sinh (Động theo hệ thống)
+          </h4>
+          <div
+            class="bg-gray-50 rounded-2xl border border-gray-200 overflow-hidden"
+          >
+            <table class="min-w-full text-sm">
+              <thead class="bg-gray-100 text-gray-500 font-semibold">
+                <tr>
+                  <th class="px-5 py-2.5 text-left">Họ và Tên</th>
+                  <th class="px-5 py-2.5 text-left">Gmail (UID)</th>
+                  <th class="px-5 py-2.5 text-left">Số Điện Thoại</th>
+                </tr>
+              </thead>
+              <tbody
+                id="modal-students-list"
+                class="divide-y divide-gray-200 bg-white"
+              >
+                <tr>
+                  <td
+                    colspan="3"
+                    class="px-5 py-4 text-center text-gray-400 italic"
+                  >
+                    Đang tải danh sách...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div
+      id="login-screen"
+      class="fixed inset-0 bg-slate-900 flex items-center justify-center z-50"
+    >
+      <div
+        class="bg-white p-8 rounded-3xl shadow-2xl w-full max-w-md border border-gray-100 transition duration-300"
+      >
+        <div class="text-center mb-8">
+          <div
+            class="bg-indigo-600 text-white p-4 rounded-2xl inline-block shadow-lg mb-3"
+          >
+            <i class="fas fa-graduation-cap text-3xl"></i>
+          </div>
+          <h2 class="text-2xl font-black text-gray-800 tracking-tight">
+            GX-Phú Vinh
+          </h2>
+          <p class="text-sm text-gray-400 mt-1">Vui lòng đăng nhập hệ thống</p>
+        </div>
+
+        <form id="login-form" class="space-y-5">
+          <div>
+            <label
+              class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5"
+              >Địa chỉ Gmail (UID)</label
+            >
+            <div class="relative">
+              <span
+                class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-gray-400"
+              >
+                <i class="fas fa-envelope text-sm"></i>
+              </span>
+              <input
+                type="text"
+                id="login-uid"
+                required
+                placeholder="Nhập tài khoản gmail..."
+                class="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-xl text-sm outline-none focus:border-indigo-500 bg-gray-50 transition font-medium"
+              />
+            </div>
+          </div>
+          <div>
+            <label
+              class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1.5"
+              >Mật khẩu</label
+            >
+            <div class="relative">
+              <span
+                class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-gray-400"
+              >
+                <i class="fas fa-lock text-sm"></i>
+              </span>
+              <input
+                type="password"
+                id="login-password"
+                required
+                placeholder="••••••••"
+                class="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-xl text-sm outline-none focus:border-indigo-500 bg-gray-50 transition"
+              />
+            </div>
+          </div>
+          <button
+            type="submit"
+            class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-4 rounded-xl text-sm shadow-lg shadow-indigo-600/20 transition-all duration-200 transform active:scale-[0.98]"
+          >
+            Đăng Nhập Hệ Thống
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <div id="main-app" class="flex flex-1 overflow-hidden hidden">
+      <aside
+        class="w-64 bg-indigo-950 text-slate-200 flex flex-col justify-between shadow-xl z-20"
+      >
+        <div class="p-5 overflow-y-auto flex-1">
+          <div
+            class="flex items-center gap-3 mb-6 pb-4 border-b border-indigo-900"
+          >
+            <div class="bg-indigo-600 text-white p-2.5 rounded-xl shadow-md">
+              <i class="fas fa-graduation-cap text-xl"></i>
+            </div>
+            <div>
+              <h1 class="text-lg font-bold tracking-wide text-white">
+                BVU-Edu
+              </h1>
+              <p class="text-xs text-indigo-400">Hệ thống quản lý thông minh</p>
+            </div>
+          </div>
+
+          <nav class="space-y-1">
+            <button
+              id="menu-dashboard"
+              class="w-full text-left py-3 px-4 rounded-xl transition font-medium flex items-center bg-indigo-600 text-white shadow-lg"
+            >
+              <i class="fas fa-chart-pie mr-3 text-lg w-5"></i> Tổng quan
+            </button>
+            <button
+              id="menu-accounts"
+              class="w-full text-left py-3 px-4 rounded-xl transition font-medium text-slate-400 hover:text-slate-200 hover:bg-indigo-900/40 flex items-center"
+            >
+              <i class="fas fa-user-cog mr-3 text-lg w-5"></i> Quản lý tài khoản
+            </button>
+            <button
+              id="menu-classes"
+              class="w-full text-left py-3 px-4 rounded-xl transition font-medium text-slate-400 hover:text-slate-200 hover:bg-indigo-900/40 flex items-center"
+            >
+              <i class="fas fa-school mr-3 text-lg w-5"></i> Lớp & Môn học
+            </button>
+            <button
+              id="menu-scores"
+              class="w-full text-left py-3 px-4 rounded-xl transition font-medium text-slate-400 hover:text-slate-200 hover:bg-indigo-900/40 flex items-center"
+            >
+              <i class="fas fa-star mr-3 text-lg w-5"></i> Quản lý điểm số
+            </button>
+          </nav>
+        </div>
+
+        <div
+          class="p-4 bg-indigo-950/80 border-t border-indigo-900 flex flex-col gap-3"
+        >
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <div
+                class="w-9 h-9 rounded-full bg-indigo-700 border border-indigo-500 flex items-center justify-center font-bold text-white text-xs"
+                id="user-avatar-text"
+              >
+                U
+              </div>
+              <div class="overflow-hidden max-w-[120px]">
+                <p
+                  id="user-display-name"
+                  class="font-semibold text-sm text-white truncate"
+                >
+                  User
+                </p>
+                <p
+                  id="user-display-role"
+                  class="text-[11px] text-indigo-400 capitalize truncate"
+                >
+                  Quyền
+                </p>
+              </div>
+            </div>
+            <button
+              id="btn-logout"
+              class="text-slate-400 hover:text-rose-400 p-2 rounded-lg hover:bg-indigo-900/50 transition"
+              title="Đăng xuất"
+            >
+              <i class="fas fa-sign-out-alt text-lg"></i>
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <div class="flex-1 flex flex-col overflow-hidden">
+        <header
+          class="bg-white border-b border-gray-200 px-8 py-4 flex justify-between items-center z-10 shadow-sm"
+        >
+          <h2 id="main-section-title" class="text-xl font-bold text-gray-800">
+            Tổng quan hệ thống
+          </h2>
+          <span
+            id="role-badge"
+            class="bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs px-3 py-1.5 font-semibold rounded-full uppercase tracking-wide"
+            >Chế độ</span
+          >
+        </header>
+
+        <main class="p-8 flex-1 overflow-y-auto">
+          <div id="section-dashboard" class="space-y-6 content-section">
+            <div
+              class="bg-gradient-to-r from-indigo-950 to-slate-900 rounded-2xl p-6 text-white shadow-xl border border-indigo-900 flex flex-col md:flex-row md:items-center justify-between gap-6"
+            >
+              <div class="flex items-center gap-4">
+                <div
+                  class="w-16 h-16 rounded-2xl bg-indigo-600 flex items-center justify-center text-2xl font-black text-white shadow-inner"
+                  id="dash-profile-avatar"
+                >
+                  ?
+                </div>
+                <div>
+                  <h3
+                    class="text-xl font-black tracking-tight"
+                    id="dash-profile-name"
+                  >
+                    Họ và Tên
+                  </h3>
+                  <p
+                    class="text-sm text-indigo-300 flex items-center gap-1.5 mt-0.5"
+                  >
+                    <i class="fas fa-envelope text-xs"></i>
+                    <span id="dash-profile-email">email@gmail.com</span>
+                  </p>
+                  <p
+                    class="text-xs text-gray-400 flex items-center gap-1.5 mt-0.5"
+                  >
+                    <i class="fas fa-phone text-xs"></i>
+                    <span id="dash-profile-phone">...</span>
+                  </p>
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <span
+                  class="px-3 py-1.5 bg-indigo-500/20 border border-indigo-500/30 rounded-xl text-xs font-bold uppercase tracking-wider text-indigo-300"
+                  id="dash-profile-role-badge"
+                  >Vai trò: --</span
+                >
+                <span
+                  class="px-3 py-1.5 bg-emerald-500/20 border border-emerald-500/30 rounded-xl text-xs font-bold text-emerald-400"
+                  id="dash-profile-scope-badge"
+                  >Phạm vi: --</span
+                >
+              </div>
+            </div>
+
+            <div
+              id="dash-controls-card"
+              class="bg-white p-4 rounded-2xl shadow-sm border border-gray-200 flex flex-col md:flex-row items-center justify-between gap-4 hidden"
+            >
+              <div class="flex items-center gap-2">
+                <div class="bg-indigo-50 text-indigo-600 p-2 rounded-xl">
+                  <i class="fas fa-sliders-h"></i>
+                </div>
+                <div>
+                  <h4 class="text-sm font-bold text-gray-800">
+                    Phạm vi phân tích biểu đồ
+                  </h4>
+                  <p class="text-xs text-gray-400">
+                    Chọn cấp độ hiển thị điểm trung bình và danh hiệu
+                  </p>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-3 w-full md:w-auto">
+                <select
+                  id="dash-filter-type"
+                  class="bg-gray-50 border rounded-xl px-3 py-2 text-sm font-bold text-indigo-950 outline-none focus:border-indigo-500 transition cursor-pointer"
+                >
+                  <option value="class">Phân tích theo Lớp học</option>
+                  <option value="grade">Phân tích theo Khối học</option>
+                  <option value="global">
+                    Phân tích Toàn trường (Tổng thể)
+                  </option>
+                </select>
+                <select
+                  id="dash-filter-target"
+                  class="bg-gray-50 border rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 outline-none focus:border-indigo-500 transition cursor-pointer"
+                ></select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <div
+                class="bg-white p-6 rounded-2xl shadow-sm border border-gray-200 lg:col-span-2 flex flex-col justify-between min-h-[380px]"
+              >
+                <div class="mb-4">
+                  <h3
+                    class="text-sm font-bold text-gray-800 flex items-center gap-1.5"
+                  >
+                    <i class="fas fa-chart-bar text-indigo-600"></i> Biểu đồ
+                    điểm số kết hợp phức hợp
+                  </h3>
+                  <p
+                    class="text-xs text-gray-400 mt-0.5"
+                    id="dash-chart-subtitle"
+                  >
+                    Cột biểu thị trung bình tập thể, đường line biểu thị biên độ
+                    so sánh
+                  </p>
+                </div>
+                <div class="flex-1 relative w-full h-64">
+                  <canvas id="bvuCompoundChart"></canvas>
+                </div>
+              </div>
+
+              <div
+                class="bg-white p-6 rounded-2xl shadow-sm border border-gray-200 flex flex-col justify-between"
+              >
+                <div>
+                  <h3
+                    class="text-sm font-bold text-gray-800 flex items-center gap-1.5"
+                  >
+                    <i class="fas fa-award text-amber-500"></i> Tỷ lệ phần trăm
+                    danh hiệu đạt được
+                  </h3>
+                  <p
+                    class="text-xs text-gray-400 mt-0.5"
+                    id="dash-rank-subtitle"
+                  >
+                    Tính toán động dựa trên danh sách bộ lọc đang chọn
+                  </p>
+                </div>
+
+                <div class="py-4 space-y-4 flex-1 flex flex-col justify-center">
+                  <div class="space-y-1">
+                    <div class="flex justify-between text-xs font-bold">
+                      <span class="text-emerald-700 flex items-center gap-1"
+                        ><i class="fas fa-circle text-[8px]"></i> Danh hiệu Giỏi
+                        (GPA &ge; 8.0)</span
+                      >
+                      <span id="pct-rank-gioi">0%</span>
+                    </div>
+                    <div
+                      class="w-full bg-gray-100 h-2.5 rounded-full overflow-hidden"
+                    >
+                      <div
+                        id="bar-rank-gioi"
+                        class="bg-emerald-500 h-full transition-all duration-500"
+                        style="width: 0%"
+                      ></div>
+                    </div>
+                  </div>
+                  <div class="space-y-1">
+                    <div class="flex justify-between text-xs font-bold">
+                      <span class="text-indigo-700 flex items-center gap-1"
+                        ><i class="fas fa-circle text-[8px]"></i> Danh hiệu Khá
+                        (6.5 &le; GPA &lt; 8.0)</span
+                      >
+                      <span id="pct-rank-kha">0%</span>
+                    </div>
+                    <div
+                      class="w-full bg-gray-100 h-2.5 rounded-full overflow-hidden"
+                    >
+                      <div
+                        id="bar-rank-kha"
+                        class="bg-indigo-500 h-full transition-all duration-500"
+                        style="width: 0%"
+                      ></div>
+                    </div>
+                  </div>
+                  <div class="space-y-1">
+                    <div class="flex justify-between text-xs font-bold">
+                      <span class="text-rose-700 flex items-center gap-1"
+                        ><i class="fas fa-circle text-[8px]"></i> Trung bình -
+                        Yếu / Thiếu điểm</span
+                      >
+                      <span id="pct-rank-yeu">0%</span>
+                    </div>
+                    <div
+                      class="w-full bg-gray-100 h-2.5 rounded-full overflow-hidden"
+                    >
+                      <div
+                        id="bar-rank-yeu"
+                        class="bg-rose-500 h-full transition-all duration-500"
+                        style="width: 0%"
+                      ></div>
+                    </div>
+                  </div>
+                </div>
+
+                <div
+                  class="bg-gray-50 p-3 rounded-xl border text-[11px] text-gray-500 font-medium"
+                >
+                  * Hệ thống tự động tính toán tổng số học sinh thỏa mãn điều
+                  kiện thuộc phạm vi hiển thị để quy đổi phần trăm.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="section-accounts" class="space-y-6 content-section hidden">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div
+                class="bg-indigo-50 border border-indigo-100 p-4 rounded-xl flex justify-between items-center"
+              >
+                <span class="text-sm font-bold text-indigo-950"
+                  >Tổng số Admin:</span
+                >
+                <span
+                  id="counter-admin"
+                  class="text-lg font-black text-indigo-600"
+                  >0</span
+                >
+              </div>
+              <div
+                class="bg-amber-50 border border-amber-100 p-4 rounded-xl flex justify-between items-center"
+              >
+                <span class="text-sm font-bold text-amber-950"
+                  >Tổng số Giáo viên:</span
+                >
+                <span
+                  id="counter-teacher"
+                  class="text-lg font-black text-amber-600"
+                  >0</span
+                >
+              </div>
+              <div
+                class="bg-blue-50 border border-blue-100 p-4 rounded-xl flex justify-between items-center"
+              >
+                <span class="text-sm font-bold text-blue-950"
+                  >Tổng số Học sinh:</span
+                >
+                <span
+                  id="counter-student"
+                  class="text-lg font-black text-blue-600"
+                  >0</span
+                >
+              </div>
+            </div>
+
+            <div
+              id="form-account-container"
+              class="bg-white p-6 rounded-2xl shadow-sm border border-gray-200"
+            >
+              <h3
+                id="form-account-title"
+                class="text-base font-bold text-gray-800 mb-4 flex items-center gap-2"
+              >
+                <i class="fas fa-user-plus text-indigo-600"></i> Thêm Tài Khoản
+                Gmail Mới
+              </h3>
+              <form
+                id="account-form"
+                class="grid grid-cols-1 md:grid-cols-6 gap-4 items-end"
+              >
+                <div>
+                  <label class="block text-xs font-semibold text-gray-500 mb-1"
+                    >Địa chỉ Gmail (uid)</label
+                  >
+                  <input
+                    type="email"
+                    id="acc-uid"
+                    required
+                    placeholder="vd: bao@gmail.com"
+                    class="w-full border rounded-xl px-3 py-2 text-sm outline-none focus:border-indigo-500 bg-gray-50 transition"
+                  />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-gray-500 mb-1"
+                    >Mật khẩu</label
+                  >
+                  <input
+                    type="password"
+                    id="acc-password"
+                    required
+                    placeholder="Nhập mật khẩu"
+                    class="w-full border rounded-xl px-3 py-2 text-sm outline-none focus:border-indigo-500 bg-gray-50 transition"
+                  />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-gray-500 mb-1"
+                    >Họ và Tên (fullName)</label
+                  >
+                  <input
+                    type="text"
+                    id="acc-name"
+                    required
+                    placeholder="Nguyễn Văn A"
+                    class="w-full border rounded-xl px-3 py-2 text-sm outline-none focus:border-indigo-500 bg-gray-50 transition"
+                  />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-gray-500 mb-1"
+                    >Số điện thoại</label
+                  >
+                  <input
+                    type="text"
+                    id="acc-phone"
+                    required
+                    placeholder="0912345678"
+                    class="w-full border rounded-xl px-3 py-2 text-sm outline-none focus:border-indigo-500 bg-gray-50 transition"
+                  />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-gray-500 mb-1"
+                    >Phân quyền (role)</label
+                  >
+                  <select
+                    id="acc-role"
+                    class="w-full border rounded-xl px-3 py-2 text-sm outline-none focus:border-indigo-500 bg-gray-50 transition"
+                  >
+                    <option value="student">student (Học sinh)</option>
+                    <option value="teacher">teacher (Giáo viên)</option>
+                    <option value="admin">admin (Quản trị viên)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-gray-500 mb-1"
+                    >Khối học (grade)</label
+                  >
+                  <input
+                    type="text"
+                    id="acc-grade"
+                    placeholder="VD: A"
+                    class="w-full border rounded-xl px-3 py-2 text-sm outline-none focus:border-indigo-500 bg-gray-50 transition"
+                  />
+                </div>
+                <div class="md:col-span-6 flex justify-end gap-2">
+                  <button
+                    type="button"
+                    id="btn-cancel-edit-acc"
+                    class="hidden bg-gray-100 hover:bg-gray-200 text-gray-600 font-medium px-5 py-2 rounded-xl text-sm transition"
+                  >
+                    Hủy sửa
+                  </button>
+                  <button
+                    type="submit"
+                    class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium px-5 py-2 rounded-xl text-sm transition shadow-md"
+                  >
+                    Lưu thông tin
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <div class="relative">
+              <span
+                class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-gray-400"
+              >
+                <i class="fas fa-search text-sm"></i>
+              </span>
+              <input
+                type="text"
+                id="account-search-box"
+                placeholder="Tìm kiếm tài khoản nhanh theo Tên, Gmail hoặc Số điện thoại..."
+                class="w-full pl-10 pr-4 py-2.5 border border-gray-200 rounded-xl text-sm outline-none focus:border-indigo-500 bg-white shadow-sm transition font-medium"
+              />
+            </div>
+
+            <div
+              class="bg-white rounded-2xl shadow-sm overflow-hidden border border-gray-200"
+            >
+              <table class="min-w-full divide-y divide-gray-200 text-sm">
+                <thead class="bg-gray-50 text-gray-500">
+                  <tr>
+                    <th class="px-6 py-3.5 text-left font-semibold uppercase">
+                      Gmail (UID)
+                    </th>
+                    <th class="px-6 py-3.5 text-left font-semibold uppercase">
+                      Họ & Tên
+                    </th>
+                    <th class="px-6 py-3.5 text-left font-semibold uppercase">
+                      Số Điện Thoại
+                    </th>
+                    <th class="px-6 py-3.5 text-left font-semibold uppercase">
+                      Vai trò
+                    </th>
+                    <th class="px-6 py-3.5 text-left font-semibold uppercase">
+                      Khối
+                    </th>
+                    <th class="px-6 py-3.5 text-center font-semibold uppercase">
+                      Hành động
+                    </th>
+                  </tr>
+                </thead>
+                <tbody
+                  id="accounts-table-body"
+                  class="divide-y divide-gray-200 bg-white"
+                ></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="section-classes" class="space-y-6 content-section hidden">
+            <div
+              id="form-class-container"
+              class="bg-white p-6 rounded-2xl shadow-sm border border-gray-200"
+            >
+              <h3
+                id="form-class-title"
+                class="text-base font-bold text-gray-800 mb-4 flex items-center gap-2"
+              >
+                <i class="fas fa-folder-plus text-indigo-600"></i> Thiết Lập Lớp
+                Học Mới
+              </h3>
+              <form
+                id="class-form"
+                class="grid grid-cols-1 md:grid-cols-4 gap-4"
+              >
+                <div>
+                  <label class="block text-xs font-semibold text-gray-500 mb-1"
+                    >Mã Lớp (classId)</label
+                  >
+                  <input
+                    type="text"
+                    id="cls-id"
+                    required
+                    placeholder="VD: class_A1"
+                    class="w-full border rounded-xl px-3 py-2 text-sm outline-none focus:border-indigo-500 bg-gray-50 transition"
+                  />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-gray-500 mb-1"
+                    >Tên Hiển Thị (className)</label
+                  >
+                  <input
+                    type="text"
+                    id="cls-name"
+                    required
+                    placeholder="VD: Lớp A1"
+                    class="w-full border rounded-xl px-3 py-2 text-sm outline-none focus:border-indigo-500 bg-gray-50 transition"
+                  />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-gray-500 mb-1"
+                    >Khối Lớp (grade)</label
+                  >
+                  <select
+                    id="cls-grade-combobox"
+                    required
+                    class="w-full border rounded-xl px-3 py-2 text-sm outline-none focus:border-indigo-500 bg-gray-50 transition font-bold text-indigo-600"
+                  >
+                    <option value="">-- Chọn Khối lớp --</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-gray-500 mb-1"
+                    >Giáo Viên Chủ Nhiệm (teacherInCharge)</label
+                  >
+                  <select
+                    id="cls-teacher"
+                    required
+                    class="w-full border rounded-xl px-3 py-2 text-sm outline-none focus:border-indigo-500 bg-gray-50 transition"
+                  >
+                    <option value="">-- Chọn Giáo Viên --</option>
+                  </select>
+                </div>
+
+                <div class="md:col-span-4 relative">
+                  <label
+                    class="block text-xs font-semibold text-gray-500 mb-1.5"
+                    >Danh sách Học sinh lớp học (Theo khối đã chọn)</label
+                  >
+                  <button
+                    type="button"
+                    id="btn-toggle-student-dropdown"
+                    class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 text-sm font-medium flex justify-between items-center outline-none focus:border-indigo-500 transition text-left text-gray-700 shadow-sm"
+                  >
+                    <span
+                      id="lbl-selected-students-count"
+                      class="truncate text-gray-400 font-normal"
+                      >Vui lòng chọn khối lớp trước để tải học sinh...</span
+                    >
+                    <i
+                      class="fas fa-chevron-down text-xs text-gray-400 transition-transform duration-200"
+                      id="icon-dropdown-arrow"
+                    ></i>
+                  </button>
+
+                  <div
+                    id="cls-students-checkbox-container-wrapper"
+                    class="hidden absolute left-0 right-0 mt-1 bg-white border border-gray-200 rounded-xl shadow-xl z-50 p-4 max-h-64 flex flex-col gap-3"
+                  >
+                    <div class="relative">
+                      <span
+                        class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400"
+                      >
+                        <i class="fas fa-search text-xs"></i>
+                      </span>
+                      <input
+                        type="text"
+                        id="dropdown-student-search"
+                        placeholder="Tìm kiếm học sinh theo tên trong khối..."
+                        class="w-full pl-8 pr-3 py-1.5 border border-gray-200 rounded-lg text-xs outline-none focus:border-indigo-500 bg-gray-50 font-medium"
+                      />
+                    </div>
+                    <div
+                      id="cls-students-checkbox-container"
+                      class="grid grid-cols-1 md:grid-cols-2 gap-2.5 overflow-y-auto flex-1"
+                    >
+                      <p class="text-xs text-gray-400 italic col-span-2">
+                        Chọn khối lớp bên trên để hiện danh sách.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="md:col-span-4 flex justify-end gap-2">
+                  <button
+                    type="button"
+                    id="btn-cancel-edit-cls"
+                    class="hidden bg-gray-100 hover:bg-gray-200 text-gray-600 font-medium px-5 py-2 rounded-xl text-sm transition"
+                  >
+                    Hủy sửa
+                  </button>
+                  <button
+                    type="submit"
+                    class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium px-5 py-2 rounded-xl text-sm transition shadow-md"
+                  >
+                    Lưu lớp học
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <div
+              class="bg-white p-4 rounded-2xl shadow-sm border border-gray-200 flex flex-col md:flex-row items-center justify-between gap-4"
+            >
+              <div class="flex items-center gap-2">
+                <div class="bg-indigo-50 text-indigo-600 p-2 rounded-xl">
+                  <i class="fas fa-filter"></i>
+                </div>
+                <div>
+                  <h4 class="text-sm font-bold text-gray-800">
+                    Bộ lọc danh sách
+                  </h4>
+                  <p class="text-xs text-gray-400">
+                    Lọc nhanh lớp học từ dữ liệu hệ thống
+                  </p>
+                </div>
+              </div>
+              <div class="w-full md:w-72 flex items-center gap-2">
+                <label
+                  for="class-filter-combobox"
+                  class="text-xs font-bold text-gray-500 whitespace-nowrap"
+                  >Chọn Lớp:</label
+                >
+                <select
+                  id="class-filter-combobox"
+                  class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-sm font-semibold text-indigo-700 outline-none focus:border-indigo-500 transition cursor-pointer"
+                >
+                  <option value="all">-- Hiển thị tất cả lớp --</option>
+                </select>
+              </div>
+            </div>
+
+            <div
+              class="bg-white rounded-2xl shadow-sm overflow-hidden border border-gray-200"
+            >
+              <table class="min-w-full divide-y divide-gray-200 text-sm">
+                <thead class="bg-gray-50 text-gray-500">
+                  <tr>
+                    <th class="px-6 py-3.5 text-left font-semibold uppercase">
+                      Mã Lớp
+                    </th>
+                    <th class="px-6 py-3.5 text-left font-semibold uppercase">
+                      Tên lớp
+                    </th>
+                    <th class="px-6 py-3.5 text-left font-semibold uppercase">
+                      Khối
+                    </th>
+                    <th class="px-6 py-3.5 text-left font-semibold uppercase">
+                      Gmail GVCN
+                    </th>
+                    <th class="px-6 py-3.5 text-left font-semibold uppercase">
+                      Sĩ Số
+                    </th>
+                    <th class="px-6 py-3.5 text-center font-semibold uppercase">
+                      Hành động
+                    </th>
+                  </tr>
+                </thead>
+                <tbody
+                  id="classes-table-body"
+                  class="divide-y divide-gray-200 bg-white"
+                ></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="section-scores" class="space-y-6 content-section hidden">
+            <div
+              class="bg-white p-5 rounded-2xl shadow-sm border border-gray-200 space-y-4"
+            >
+              <div
+                class="flex flex-col md:flex-row md:items-center justify-between gap-4"
+              >
+                <div class="flex items-center gap-3">
+                  <div class="bg-indigo-50 text-indigo-600 p-2.5 rounded-xl">
+                    <i class="fas fa-star-half-alt text-lg"></i>
+                  </div>
+                  <div>
+                    <h3 class="font-bold text-gray-800 text-base">
+                      Bảng Thống Kê Điểm Toàn Diện
+                    </h3>
+                    <p class="text-xs text-gray-400">
+                      Nhập điểm trực tiếp trên từng dòng và nhấn Lưu điểm hệ
+                      thống để cập nhật đồng loạt
+                    </p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button
+                    id="btn-refresh"
+                    class="text-xs bg-white border font-semibold text-indigo-600 hover:bg-indigo-50 px-3 py-2 rounded-xl flex items-center gap-1.5 transition"
+                  >
+                    <i class="fas fa-sync-alt"></i> Tải lại
+                  </button>
+                  <button
+                    id="btn-bulk-save-scores"
+                    class="text-xs bg-indigo-600 text-white font-bold hover:bg-indigo-700 px-4 py-2 rounded-xl flex items-center gap-1.5 transition shadow-md hidden"
+                  >
+                    <i class="fas fa-cloud-upload-alt"></i> Lưu điểm hệ thống
+                  </button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+                <div class="relative md:col-span-2">
+                  <span
+                    class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-gray-400"
+                  >
+                    <i class="fas fa-search text-sm"></i>
+                  </span>
+                  <input
+                    type="text"
+                    id="score-search-box"
+                    placeholder="Tìm nhanh học sinh theo Họ tên hoặc địa chỉ Gmail (UID)..."
+                    class="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-xl text-sm outline-none focus:border-indigo-500 bg-gray-50 transition font-medium"
+                  />
+                </div>
+                <div
+                  id="score-class-filter-container"
+                  class="flex items-center gap-2 hidden"
+                >
+                  <label
+                    for="score-class-filter-combobox"
+                    class="text-xs font-bold text-gray-500 whitespace-nowrap"
+                    >Lớp học:</label
+                  >
+                  <select
+                    id="score-class-filter-combobox"
+                    class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-sm font-semibold text-indigo-700 outline-none focus:border-indigo-500 transition cursor-pointer"
+                  >
+                    <option value="all">-- Tất cả học sinh --</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div
+              class="bg-white rounded-2xl shadow-sm overflow-hidden border border-gray-200"
+            >
+              <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200 text-sm">
+                  <thead class="bg-gray-50 text-gray-500">
+                    <tr>
+                      <th class="px-6 py-3.5 text-left font-semibold uppercase">
+                        Học sinh (Gmail)
+                      </th>
+                      <th class="px-6 py-3.5 text-left font-semibold uppercase">
+                        Lớp
+                      </th>
+                      <th class="px-6 py-3.5 text-left font-semibold uppercase">
+                        Môn học (Theo lớp)
+                      </th>
+                      <th
+                        class="px-6 py-3.5 text-left font-semibold uppercase w-[180px]"
+                      >
+                        Điểm 15P
+                      </th>
+                      <th
+                        class="px-6 py-3.5 text-left font-semibold uppercase w-[110px]"
+                      >
+                        1 Tiết (x2)
+                      </th>
+                      <th
+                        class="px-6 py-3.5 text-left font-semibold uppercase w-[110px]"
+                      >
+                        Cuối Kỳ (x3)
+                      </th>
+                      <th
+                        class="px-6 py-3.5 text-left font-semibold uppercase w-[100px]"
+                      >
+                        ĐTB (GPA)
+                      </th>
+                      <th
+                        class="px-6 py-3.5 text-left font-semibold uppercase w-[130px]"
+                      >
+                        Xếp Loại
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody
+                    id="scores-table-body"
+                    class="divide-y divide-gray-200 bg-white"
+                  >
+                    <tr>
+                      <td
+                        colspan="8"
+                        class="px-6 py-8 text-center text-gray-400 italic"
+                      >
+                        Đang đồng bộ dữ liệu...
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <script type="module">
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-app.js";
+      import {
+        getFirestore,
+        collection,
+        doc,
+        setDoc,
+        deleteDoc,
+        getDocs,
+        getDoc,
+      } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-firestore.js";
+
+      const firebaseConfig = {
+        apiKey: "AIzaSyAwjdGjQCqDCECzMuTFhsokX6BHthMf57E",
+        authDomain: "hethonggd-b1a68.firebaseapp.com",
+        projectId: "hethonggd-b1a68",
+        storageBucket: "hethonggd-b1a68.firebasestorage.app",
+        messagingSenderId: "229939717857",
+        appId: "1:229939717857:web:529ad7a13d48488130b9a0",
+      };
+
+      const app = initializeApp(firebaseConfig);
+      const db = getFirestore(app);
+
+      let currentUserData = null;
+      let allGlobalUsers = [];
+      let allGlobalClasses = [];
+      let allGlobalScores = [];
+      let activeModalStudents = [];
+      let currentEditingClassId = null;
+
+      // Biến lưu trữ thực thể biểu đồ toàn cục để hủy và vẽ lại tránh xung đột trùng khít Canvas
+      let globalBVUChartInstance = null;
+
+      function showToast(message, type = "success") {
+        const container = document.getElementById("toast-container");
+        const toast = document.createElement("div");
+        toast.className = `p-4 rounded-xl shadow-lg border text-sm font-medium text-white flex items-center gap-2 transition duration-300 transform translate-y-2 pointer-events-auto ${
+          type === "success"
+            ? "bg-emerald-600 border-emerald-500"
+            : type === "error"
+              ? "bg-rose-600 border-rose-500"
+              : "bg-amber-500 border-amber-400"
+        }`;
+        toast.innerHTML = `<i class="fas ${type === "success" ? "fa-check-circle" : "fa-exclamation-circle"}"></i> <span>${message}</span>`;
+        container.appendChild(toast);
+        setTimeout(() => {
+          toast.classList.add("opacity-0", "translate-y-0");
+          setTimeout(() => toast.remove(), 300);
+        }, 3000);
+      }
+
+      async function initializeAdminAccount() {
+        try {
+          const adminRef = doc(db, "users", "admin@gmail.com");
+          const snap = await getDoc(adminRef);
+          if (!snap.exists()) {
+            await setDoc(adminRef, {
+              uid: "admin@gmail.com",
+              password: "baodzaik6",
+              fullName: "Trần Lê Gia Bảo",
+              phone: "0912345678",
+              role: "admin",
+              grade: "Tất cả",
+            });
+          }
+        } catch (e) {
+          console.error("Lỗi khởi tạo tài khoản gốc:", e);
+        }
+      }
+      initializeAdminAccount();
+
+      // Xử lý Đăng nhập
+      document
+        .getElementById("login-form")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+          let rawInput = document
+            .getElementById("login-uid")
+            .value.trim()
+            .toLowerCase();
+          if (rawInput && !rawInput.endsWith("@gmail.com")) {
+            rawInput += "@gmail.com";
+          }
+          const emailInput = rawInput;
+          const passwordInput = document.getElementById("login-password").value;
+
+          try {
+            const userRef = doc(db, "users", emailInput);
+            const snap = await getDoc(userRef);
+            if (snap.exists()) {
+              const userData = snap.data();
+              if (userData.password === passwordInput) {
+                currentUserData = userData;
+                showToast(`Chào mừng ${userData.fullName} quay trở lại!`);
+                document.getElementById("login-screen").classList.add("hidden");
+                document.getElementById("main-app").classList.remove("hidden");
+                applySecurityMatrixView(userData);
+                await refreshAllDataCollections();
+              } else {
+                showToast("Mật khẩu tài khoản không khớp!", "error");
+              }
+            } else {
+              showToast("Địa chỉ Gmail không tồn tại trên hệ thống!", "error");
+            }
+          } catch (err) {
+            showToast("Lỗi xác thực hệ thống: " + err.message, "error");
+          }
+        });
+
+      document.getElementById("btn-logout").addEventListener("click", () => {
+        currentUserData = null;
+        if (globalBVUChartInstance) {
+          globalBVUChartInstance.destroy();
+          globalBVUChartInstance = null;
+        }
+        document.getElementById("login-form").reset();
+        document.getElementById("login-screen").classList.remove("hidden");
+        document.getElementById("main-app").classList.add("hidden");
+        showToast("Đã đăng xuất an toàn.");
+      });
+
+      function applySecurityMatrixView(user) {
+        const role = user.role;
+        document.getElementById("role-badge").innerText =
+          `Chế độ ${role.toUpperCase()}`;
+        document.getElementById("user-display-name").innerText = user.fullName;
+        document.getElementById("user-display-role").innerText =
+          `Quyền: ${role}`;
+        document.getElementById("user-avatar-text").innerText = user.fullName
+          .substring(0, 2)
+          .toUpperCase();
+
+        const menuAcc = document.getElementById("menu-accounts");
+        const menuCls = document.getElementById("menu-classes");
+        const menuScr = document.getElementById("menu-scores");
+        const formAcc = document.getElementById("form-account-container");
+        const formCls = document.getElementById("form-class-container");
+        const bulkSaveBtn = document.getElementById("btn-bulk-save-scores");
+        const filterContainer = document.getElementById(
+          "score-class-filter-container",
+        );
+
+        [menuAcc, menuCls, menuScr].forEach((btn) => {
+          btn.classList.remove("bg-indigo-600", "text-white", "shadow-lg");
+          btn.classList.add(
+            "text-slate-400",
+            "hover:text-slate-200",
+            "hover:bg-indigo-900/40",
+          );
+        });
+
+        document
+          .getElementById("menu-dashboard")
+          .classList.add("bg-indigo-600", "text-white", "shadow-lg");
+
+        if (role === "admin") {
+          menuAcc.classList.remove("hidden");
+          menuCls.classList.remove("hidden");
+          menuScr.classList.remove("hidden");
+          formAcc.classList.remove("hidden");
+          formCls.classList.remove("hidden");
+          bulkSaveBtn.classList.remove("hidden");
+          filterContainer.classList.remove("hidden");
+        } else if (role === "teacher") {
+          menuAcc.classList.add("hidden");
+          menuCls.classList.remove("hidden");
+          menuScr.classList.remove("hidden");
+          formAcc.classList.add("hidden");
+          formCls.classList.add("hidden");
+          bulkSaveBtn.classList.remove("hidden");
+          filterContainer.classList.add("hidden");
+        } else if (role === "student") {
+          menuAcc.classList.add("hidden");
+          menuCls.classList.add("hidden");
+          menuScr.classList.remove("hidden");
+          formAcc.classList.add("hidden");
+          formCls.classList.add("hidden");
+          bulkSaveBtn.classList.add("hidden");
+          filterContainer.classList.add("hidden");
+        }
+        showSection("dashboard");
+      }
+
+      function showSection(sectionId) {
+        document
+          .querySelectorAll(".content-section")
+          .forEach((s) => s.classList.add("hidden"));
+        const target = document.getElementById(`section-${sectionId}`);
+        if (target) target.classList.remove("hidden");
+
+        const titles = {
+          dashboard: "Tổng quan và Phân tích điểm số hệ thống",
+          accounts: "Quản lý dữ liệu tài khoản người dùng",
+          classes: "Quản lý cơ cấu lớp học và môn học",
+          scores: "Bảng điểm học sinh và xếp loại năng lực",
+        };
+        document.getElementById("main-section-title").innerText =
+          titles[sectionId] || "Hệ thống";
+
+        document.querySelectorAll("aside nav button").forEach((btn) => {
+          btn.classList.remove("bg-indigo-600", "text-white", "shadow-lg");
+          btn.classList.add(
+            "text-slate-400",
+            "hover:text-slate-200",
+            "hover:bg-indigo-900/40",
+          );
+        });
+
+        const activeMenuBtn = document.getElementById(`menu-${sectionId}`);
+        if (activeMenuBtn) {
+          activeMenuBtn.classList.remove(
+            "text-slate-400",
+            "hover:text-slate-200",
+            "hover:bg-indigo-900/40",
+          );
+          activeMenuBtn.classList.add(
+            "bg-indigo-600",
+            "text-white",
+            "shadow-lg",
+          );
+        }
+
+        // Tự động kích hoạt vẽ lại đồ thị khi nhấn quay lại Tab tổng quan
+        if (sectionId === "dashboard") {
+          renderDashboardOverviewAnalytics();
+        }
+      }
+
+      document
+        .getElementById("menu-dashboard")
+        .addEventListener("click", () => showSection("dashboard"));
+      document
+        .getElementById("menu-accounts")
+        .addEventListener("click", () => showSection("accounts"));
+      document
+        .getElementById("menu-classes")
+        .addEventListener("click", () => showSection("classes"));
+      document
+        .getElementById("menu-scores")
+        .addEventListener("click", () => showSection("scores"));
+
+      async function refreshAllDataCollections() {
+        try {
+          const usersSnap = await getDocs(collection(db, "users"));
+          allGlobalUsers = [];
+          usersSnap.forEach((d) => allGlobalUsers.push(d.data()));
+
+          const classesSnap = await getDocs(collection(db, "classes"));
+          allGlobalClasses = [];
+          classesSnap.forEach((d) => allGlobalClasses.push(d.data()));
+
+          const scoresSnap = await getDocs(collection(db, "scores"));
+          allGlobalScores = [];
+          scoresSnap.forEach((d) => allGlobalScores.push(d.data()));
+
+          renderAccountsTable();
+          populateClassGradeCombobox();
+          renderClassesTable(allGlobalClasses);
+          filterAndRenderScoresTable();
+
+          // Nạp dữ liệu đồ thị tổng quan học thuật
+          renderDashboardOverviewAnalytics();
+        } catch (e) {
+          console.error("Lỗi đồng bộ dữ liệu đám mây: ", e);
+        }
+      }
+
+      function getLastNameForSort(fullName) {
+        if (!fullName) return "";
+        const parts = fullName.trim().split(/\s+/);
+        return parts[parts.length - 1] || "";
+      }
+
+      function sortUsersByRoleAndName(usersList) {
+        const roleOrder = { admin: 1, teacher: 2, student: 3 };
+        return usersList.sort((a, b) => {
+          const orderA = roleOrder[a.role] || 99;
+          const orderB = roleOrder[b.role] || 99;
+          if (orderA !== orderB) return orderA - orderB;
+          return getLastNameForSort(a.fullName).localeCompare(
+            getLastNameForSort(b.fullName),
+            "vi",
+          );
+        });
+      }
+
+      // ==========================================
+      // LOGIC MỚI: QUẢN LÝ VÀ PHÂN TÍCH TỔNG QUAN (DASHBOARD)
+      // ==========================================
+
+      function renderDashboardOverviewAnalytics() {
+        if (!currentUserData) return;
+
+        // 1. Gắn thông tin tài khoản lấy từ Database
+        document.getElementById("dash-profile-name").innerText =
+          currentUserData.fullName;
+        document.getElementById("dash-profile-email").innerText =
+          currentUserData.uid;
+        document.getElementById("dash-profile-phone").innerText =
+          currentUserData.phone || "Chưa cập nhật";
+        document.getElementById("dash-profile-avatar").innerText =
+          currentUserData.fullName.substring(0, 2).toUpperCase();
+        document.getElementById("dash-profile-role-badge").innerText =
+          `Vai trò: ${currentUserData.role.toUpperCase()}`;
+
+        // Xác định lớp/khối thực tế của user đăng nhập
+        let userScopeText = "Toàn trường";
+        if (currentUserData.role === "student") {
+          const myClass = allGlobalClasses.find(
+            (c) => c.students && c.students.includes(currentUserData.uid),
+          );
+          userScopeText = myClass
+            ? `Lớp: ${myClass.className} (Khối ${currentUserData.grade})`
+            : `Khối học: ${currentUserData.grade || "Chưa xếp"}`;
+        } else if (currentUserData.role === "teacher") {
+          const myClass = allGlobalClasses.find(
+            (c) => c.teacherInCharge === currentUserData.uid,
+          );
+          userScopeText = myClass
+            ? `Chủ nhiệm: ${myClass.className}`
+            : "Giáo viên (Chưa nhận lớp)";
+        }
+        document.getElementById("dash-profile-scope-badge").innerText =
+          `Phạm vi: ${userScopeText}`;
+
+        // 2. Thiết lập cấu hình hiển thị bộ lọc tùy theo phân quyền tài khoản
+        const controlsCard = document.getElementById("dash-controls-card");
+        const filterType = document.getElementById("dash-filter-type");
+        const filterTarget = document.getElementById("dash-filter-target");
+
+        if (currentUserData.role === "student") {
+          controlsCard.classList.add("hidden"); // Học sinh không được lọc, cố định theo lớp của mình
+          calculateAndDrawChartData();
+        } else {
+          // Giáo viên và Admin mở bảng điều khiển nâng cao
+          controlsCard.classList.remove("hidden");
+
+          // Chỉ đăng ký sự kiện một lần duy nhất để không bị chồng lặp hàm callback
+          if (!filterType.dataset.initEvent) {
+            filterType.addEventListener(
+              "change",
+              populateDashboardFilterTargets,
+            );
+            filterTarget.addEventListener("change", calculateAndDrawChartData);
+            filterType.dataset.initEvent = "true";
+          }
+
+          // Nếu danh sách lọc rỗng thì tiến hành build lần đầu
+          if (filterTarget.children.length === 0) {
+            populateDashboardFilterTargets();
+          } else {
+            calculateAndDrawChartData();
+          }
+        }
+      }
+
+      // Xử lý nạp các lựa chọn cho ô lọc thứ hai phụ thuộc vào Loại bộ lọc (Lớp/Khối/Toàn trường)
+      function populateDashboardFilterTargets() {
+        const type = document.getElementById("dash-filter-type").value;
+        const target = document.getElementById("dash-filter-target");
+        target.innerHTML = "";
+
+        if (type === "global") {
+          target.innerHTML = `<option value="all_school">Toàn bộ học sinh trong trường</option>`;
+        } else if (type === "grade") {
+          // Gom danh sách tất cả các khối học hiện có trên hệ thống
+          const grades = new Set();
+          allGlobalUsers.forEach((u) => {
+            if (u.role === "student" && u.grade) grades.add(u.grade);
+          });
+
+          if (grades.size === 0) {
+            target.innerHTML = `<option value="none">Không có khối dữ liệu</option>`;
+          } else {
+            Array.from(grades)
+              .sort()
+              .forEach((g) => {
+                target.innerHTML += `<option value="${g}">Khối lớp học ${g}</option>`;
+              });
+          }
+        } else if (type === "class") {
+          let visibleClasses = [...allGlobalClasses];
+          // Nếu là giáo viên, ưu tiên hiển thị lớp chủ nhiệm của mình lên đầu bảng lọc
+          if (currentUserData.role === "teacher") {
+            visibleClasses = allGlobalClasses.filter(
+              (c) => c.teacherInCharge === currentUserData.uid,
+            );
+            if (visibleClasses.length === 0) {
+              // Nếu giáo viên chưa được phân lớp chủ nhiệm, cho phép xem các lớp khác
+              visibleClasses = [...allGlobalClasses];
+            }
+          }
+
+          if (visibleClasses.length === 0) {
+            target.innerHTML = `<option value="none">Chưa có lớp nào</option>`;
+          } else {
+            visibleClasses.forEach((c) => {
+              target.innerHTML += `<option value="${c.classId}">${c.className}</option>`;
+            });
+          }
+        }
+        calculateAndDrawChartData();
+      }
+
+      // HÀM LOGIC CHÍNH: TÍNH TOÁN VÀ PHÁT HỌA BIỂU ĐỒ COMPOUND CHART + PHẦN TRĂM DANH HIỆU ĐỘNG
+      function calculateAndDrawChartData() {
+        let activeStudentUids = [];
+        let currentMode = "global"; // global, grade, class
+        let filterValue = "";
+
+        // Xác định tập học sinh cần quét điểm dựa vào quyền và bộ lọc được chọn
+        if (currentUserData.role === "student") {
+          currentMode = "class";
+          const myClass = allGlobalClasses.find(
+            (c) => c.students && c.students.includes(currentUserData.uid),
+          );
+          if (myClass) {
+            activeStudentUids = myClass.students;
+            filterValue = myClass.classId;
+          } else {
+            activeStudentUids = [currentUserData.uid];
+            filterValue = "none";
+          }
+        } else {
+          currentMode = document.getElementById("dash-filter-type").value;
+          const targetVal = document.getElementById("dash-filter-target").value;
+          filterValue = targetVal;
+
+          if (currentMode === "global") {
+            activeStudentUids = allGlobalUsers
+              .filter((u) => u.role === "student")
+              .map((u) => u.uid);
+          } else if (currentMode === "grade") {
+            activeStudentUids = allGlobalUsers
+              .filter((u) => u.role === "student" && u.grade === targetVal)
+              .map((u) => u.uid);
+          } else if (currentMode === "class") {
+            const cls = allGlobalClasses.find((c) => c.classId === targetVal);
+            activeStudentUids = cls && cls.students ? cls.students : [];
+          }
+        }
+
+        // Đọc danh sách điểm tương ứng của nhóm học sinh vừa lọc
+        const relevantScores = allGlobalScores.filter(
+          (s) =>
+            activeStudentUids.includes(s.studentId) &&
+            s.subjectId === "sub_tienganh",
+        );
+
+        // Hàm bóc tách tính toán điểm trung bình từng cột điểm thô
+        let sum15m = 0,
+          count15m = 0;
+        let sumPeriod = 0,
+          countPeriod = 0;
+        let sumFinal = 0,
+          countFinal = 0;
+        let sumGpa = 0,
+          countGpa = 0;
+
+        // Phục vụ đếm số lượng danh hiệu
+        let totalStudentsCount = activeStudentUids.length;
+        let countGioi = 0,
+          countKha = 0,
+          countYeu = 0;
+
+        relevantScores.forEach((s) => {
+          if (s.grades) {
+            if (s.grades.fifteenMins && s.grades.fifteenMins.length > 0) {
+              const row15Avg =
+                s.grades.fifteenMins.reduce((a, b) => a + b, 0) /
+                s.grades.fifteenMins.length;
+              sum15m += row15Avg;
+              count15m++;
+            }
+            if (s.grades.onePeriod !== "" && s.grades.onePeriod !== undefined) {
+              sumPeriod += parseFloat(s.grades.onePeriod);
+              countPeriod++;
+            }
+            if (s.grades.finalTerm !== "" && s.grades.finalTerm !== undefined) {
+              sumFinal += parseFloat(s.grades.finalTerm);
+              countFinal++;
+            }
+          }
+          if (s.gpa !== undefined && s.gpa > 0) {
+            sumGpa += s.gpa;
+            countGpa++;
+
+            // Phân loại danh hiệu theo quy chuẩn để tính %
+            if (s.gpa >= 8.0) countGioi++;
+            else if (s.gpa >= 6.5) countKha++;
+            else countYeu++;
+          } else {
+            // Chưa đủ điểm xếp vào nhóm yếu/thiếu điểm
+            countYeu++;
+          }
+        });
+
+        // Nếu số lượng bản ghi điểm ít hơn số học sinh thực tế, những em chưa có điểm được tính là yếu/chưa đạt
+        const missingScoresCount = totalStudentsCount - relevantScores.length;
+        if (missingScoresCount > 0) {
+          countYeu += missingScoresCount;
+        }
+
+        // Tính toán các giá trị trung bình cuối cùng của tập thể (CỘT BAR)
+        const avgBar15m = count15m > 0 ? (sum15m / count15m).toFixed(2) : 0;
+        const avgBarPeriod =
+          countPeriod > 0 ? (sumPeriod / countPeriod).toFixed(2) : 0;
+        const avgBarFinal =
+          countFinal > 0 ? (sumFinal / countFinal).toFixed(2) : 0;
+        const avgBarGpa = countGpa > 0 ? (sumGpa / countGpa).toFixed(2) : 0;
+
+        // 3. TÍNH TOÁN GIÁ TRỊ ĐƯỜNG LINE SO SÁNH THEO PHÂN QUYỀN VÀ BỘ LỌC ĐẶC BIỆT
+        let lineDataArray = null; // null đại diện cho việc ẩn hoàn toàn đường kẻ line
+        let lineLabelText = "";
+
+        if (currentUserData.role === "student") {
+          // HỌC SINH: Đường line chính là điểm số cá nhân của chính học sinh đó
+          lineLabelText = "Điểm số cá nhân của bạn";
+          const myOwnScore = allGlobalScores.find(
+            (s) =>
+              s.studentId === currentUserData.uid &&
+              s.subjectId === "sub_tienganh",
+          );
+          if (myOwnScore) {
+            const raw15Avg =
+              myOwnScore.grades &&
+              myOwnScore.grades.fifteenMins &&
+              myOwnScore.grades.fifteenMins.length > 0
+                ? myOwnScore.grades.fifteenMins.reduce((a, b) => a + b, 0) /
+                  myOwnScore.grades.fifteenMins.length
+                : 0;
+            const rawP =
+              myOwnScore.grades && myOwnScore.grades.onePeriod !== ""
+                ? parseFloat(myOwnScore.grades.onePeriod)
+                : 0;
+            const rawF =
+              myOwnScore.grades && myOwnScore.grades.finalTerm !== ""
+                ? parseFloat(myOwnScore.grades.finalTerm)
+                : 0;
+            const rawG = myOwnScore.gpa || 0;
+            lineDataArray = [raw15Avg.toFixed(2), rawP, rawF, rawG];
+          } else {
+            lineDataArray = [0, 0, 0, 0];
+          }
+        } else if (currentUserData.role === "admin") {
+          // ADMIN: Theo yêu cầu chỉnh sửa, Admin chỉ nhìn vĩ mô tổng thể nên KHÔNG CẦN HIỂN THỊ ĐƯỜNG LINE
+          lineDataArray = null;
+        } else if (currentUserData.role === "teacher") {
+          // GIÁO VIÊN: Tính toán đường Line so sánh tháp bậc lớp -> khối -> trường
+          const teacherClass = allGlobalClasses.find(
+            (c) => c.teacherInCharge === currentUserData.uid,
+          );
+
+          if (currentMode === "class") {
+            // Nếu chọn chế độ hiện theo Lớp -> Không có đường line
+            lineDataArray = null;
+          } else if (currentMode === "grade") {
+            // Nếu chọn hiện theo Khối -> Lấy trung bình điểm lớp chủ nhiệm làm đường line
+            if (teacherClass) {
+              lineLabelText = `Điểm TB Lớp Chủ Nhiệm (${teacherClass.className})`;
+              lineDataArray = calculateAverageScoresForGroup(
+                teacherClass.students,
+              );
+            } else {
+              lineDataArray = null; // Giáo viên không có lớp chủ nhiệm thì không hiện line
+            }
+          } else if (currentMode === "global") {
+            // Nếu chọn theo Toàn trường -> Đường line biểu thị điểm trung bình của Khối giáo viên phụ trách
+            if (teacherClass && teacherClass.grade) {
+              lineLabelText = `Điểm Trung Bình Khối ${teacherClass.grade}`;
+              const gradeStudentUids = allGlobalUsers
+                .filter(
+                  (u) => u.role === "student" && u.grade === teacherClass.grade,
+                )
+                .map((u) => u.uid);
+              lineDataArray = calculateAverageScoresForGroup(gradeStudentUids);
+            } else {
+              lineDataArray = null;
+            }
+          }
+        }
+
+        // 4. TIẾN HÀNH RENDER PHẦN TRĂM DANH HIỆU RA GIAO DIỆN UI
+        const pctGioi =
+          totalStudentsCount > 0
+            ? Math.round((countGioi / totalStudentsCount) * 100)
+            : 0;
+        const pctKha =
+          totalStudentsCount > 0
+            ? Math.round((countKha / totalStudentsCount) * 100)
+            : 0;
+        const pctYeu =
+          totalStudentsCount > 0
+            ? Math.round((countYeu / totalStudentsCount) * 100)
+            : 0;
+
+        document.getElementById("pct-rank-gioi").innerText = `${pctGioi}%`;
+        document.getElementById("bar-rank-gioi").style.width = `${pctGioi}%`;
+
+        document.getElementById("pct-rank-kha").innerText = `${pctKha}%`;
+        document.getElementById("bar-rank-kha").style.width = `${pctKha}%`;
+
+        document.getElementById("pct-rank-yeu").innerText = `${pctYeu}%`;
+        document.getElementById("bar-rank-yeu").style.width = `${pctYeu}%`;
+
+        // Cập nhật tiêu đề phụ giải thích ngữ cảnh biểu đồ
+        let groupNameText = "Lớp học";
+        if (currentMode === "grade") groupNameText = `Khối ${filterValue}`;
+        if (currentMode === "global") groupNameText = "Toàn trường";
+        if (currentMode === "class" && currentUserData.role === "student")
+          groupNameText = "Lớp của bạn";
+        else if (currentMode === "class") {
+          const targetCls = allGlobalClasses.find(
+            (c) => c.classId === filterValue,
+          );
+          if (targetCls) groupNameText = targetCls.className;
+        }
+
+        document.getElementById("dash-chart-subtitle").innerText =
+          `Cột: Điểm trung bình của [${groupNameText}] | Đường Line: ${lineDataArray ? lineLabelText : "Đang ẩn (Chế độ xem tổng thể)"}`;
+
+        // 5. KHỞI TẠO VÀ PHÁT HÌNH BIỂU ĐỒ LÊN CANVAS BẰNG CHART.JS
+        const ctx = document
+          .getElementById("bvuCompoundChart")
+          .getContext("2d");
+
+        // Hủy cấu trúc đồ thị cũ để tránh lỗi tràn bộ nhớ hoặc giật lag UI khi hover chuột
+        if (globalBVUChartInstance) {
+          globalBVUChartInstance.destroy();
+        }
+
+        const barDataset = {
+          type: "bar",
+          label: `Điểm TB tập thể (${groupNameText})`,
+          data: [avgBar15m, avgBarPeriod, avgBarFinal, avgBarGpa],
+          backgroundColor: [
+            "rgba(99, 102, 241, 0.7)",
+            "rgba(245, 158, 11, 0.7)",
+            "rgba(239, 68, 68, 0.7)",
+            "rgba(16, 185, 129, 0.8)",
+          ],
+          borderColor: ["#4f46e5", "#d97706", "#dc2626", "#059669"],
+          borderWidth: 1.5,
+          borderRadius: 8,
+          barThickness: 28,
+          order: 2,
+        };
+
+        const chartDatasets = [barDataset];
+
+        // Nếu thỏa mãn điều kiện có dữ liệu line so sánh, bổ sung thêm dataset dạng 'line' vào đồ thị
+        if (lineDataArray) {
+          chartDatasets.push({
+            type: "line",
+            label: lineLabelText,
+            data: lineDataArray,
+            borderColor: "#1e1b4b",
+            backgroundColor: "#4f46e5",
+            borderWidth: 3,
+            pointBackgroundColor: "#ffffff",
+            pointBorderColor: "#1e1b4b",
+            pointBorderWidth: 3,
+            pointRadius: 6,
+            pointHoverRadius: 8,
+            fill: false,
+            tension: 0.2,
+            order: 1,
+          });
+        }
+
+        globalBVUChartInstance = new Chart(ctx, {
+          data: {
+            labels: [
+              "Điểm 15 Phút",
+              "Điểm 1 Tiết (x2)",
+              "Thi Cuối Kỳ (x3)",
+              "Điểm TB (GPA)",
+            ],
+            datasets: chartDatasets,
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              y: {
+                min: 0,
+                max: 10,
+                ticks: { stepSize: 1, font: { weight: "600" } },
+                grid: { color: "rgba(0, 0, 0, 0.05)" },
+              },
+              x: {
+                ticks: { font: { weight: "700" } },
+                grid: { display: false },
+              },
+            },
+            plugins: {
+              legend: {
+                position: "top",
+                labels: { font: { size: 11, weight: "600" }, boxWidth: 12 },
+              },
+              tooltip: {
+                padding: 10,
+                bodyFont: { weight: "600" },
+                titleFont: { weight: "800" },
+              },
+            },
+          },
+        });
+      }
+
+      // Hàm hỗ trợ giáo viên tính nhanh mảng 4 cột điểm trung bình của một danh sách mã học sinh phục vụ đường Line
+      function calculateAverageScoresForGroup(studentUidsArray) {
+        if (!studentUidsArray || studentUidsArray.length === 0)
+          return [0, 0, 0, 0];
+        const scores = allGlobalScores.filter(
+          (s) =>
+            studentUidsArray.includes(s.studentId) &&
+            s.subjectId === "sub_tienganh",
+        );
+
+        let s15 = 0,
+          c15 = 0;
+        let sP = 0,
+          cP = 0;
+        let sF = 0,
+          cF = 0;
+        let sG = 0,
+          cG = 0;
+
+        scores.forEach((s) => {
+          if (s.grades) {
+            if (s.grades.fifteenMins && s.grades.fifteenMins.length > 0) {
+              s15 +=
+                s.grades.fifteenMins.reduce((a, b) => a + b, 0) /
+                s.grades.fifteenMins.length;
+              c15++;
+            }
+            if (s.grades.onePeriod !== "" && s.grades.onePeriod !== undefined) {
+              sP += parseFloat(s.grades.onePeriod);
+              cP++;
+            }
+            if (s.grades.finalTerm !== "" && s.grades.finalTerm !== undefined) {
+              sF += parseFloat(s.grades.finalTerm);
+              cF++;
+            }
+          }
+          if (s.gpa) {
+            sG += s.gpa;
+            cG++;
+          }
+        });
+
+        return [
+          c15 > 0 ? (s15 / c15).toFixed(2) : 0,
+          cP > 0 ? (sP / cP).toFixed(2) : 0,
+          cF > 0 ? (sF / cF).toFixed(2) : 0,
+          cG > 0 ? (sG / cG).toFixed(2) : 0,
+        ];
+      }
+
+      // ==========================================
+      // XỬ LÝ CHỨC NĂNG QUẢN LÝ TÀI KHOẢN (TAB ACCOUNT)
+      // ==========================================
+
+      document
+        .getElementById("account-form")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const uid = document
+            .getElementById("acc-uid")
+            .value.trim()
+            .toLowerCase();
+          const password = document.getElementById("acc-password").value;
+          const fullName = document.getElementById("acc-name").value.trim();
+          const phone = document.getElementById("acc-phone").value.trim();
+          const role = document.getElementById("acc-role").value;
+          const grade =
+            document.getElementById("acc-grade").value.trim() || "Không";
+
+          try {
+            await setDoc(doc(db, "users", uid), {
+              uid,
+              password,
+              fullName,
+              phone,
+              role,
+              grade,
+            });
+            showToast("Đã lưu tài khoản người dùng thành công!");
+            document.getElementById("account-form").reset();
+            document.getElementById("acc-uid").disabled = false;
+            document
+              .getElementById("btn-cancel-edit-acc")
+              .classList.add("hidden");
+            document.getElementById("form-account-title").innerHTML =
+              `<i class="fas fa-user-plus text-indigo-600"></i> Thêm Tài Khoản Gmail Mới`;
+            await refreshAllDataCollections();
+          } catch (err) {
+            showToast("Lỗi lưu tài khoản: " + err.message, "error");
+          }
+        });
+
+      document
+        .getElementById("btn-cancel-edit-acc")
+        .addEventListener("click", () => {
+          document.getElementById("account-form").reset();
+          document.getElementById("acc-uid").disabled = false;
+          document
+            .getElementById("btn-cancel-edit-acc")
+            .classList.add("hidden");
+          document.getElementById("form-account-title").innerHTML =
+            `<i class="fas fa-user-plus text-indigo-600"></i> Thêm Tài Khoản Gmail Mới`;
+        });
+
+      function renderAccountsTable() {
+        const tbody = document.getElementById("accounts-table-body");
+        tbody.innerHTML = "";
+
+        const teacherSelect = document.getElementById("cls-teacher");
+        teacherSelect.innerHTML =
+          '<option value="">-- Chọn Giáo Viên --</option>';
+
+        let countAdmin = 0,
+          countTeacher = 0,
+          countStudent = 0;
+        allGlobalUsers.forEach((u) => {
+          if (u.role === "admin") countAdmin++;
+          if (u.role === "teacher") countTeacher++;
+          if (u.role === "student") countStudent++;
+        });
+        document.getElementById("counter-admin").innerText = countAdmin;
+        document.getElementById("counter-teacher").innerText = countTeacher;
+        document.getElementById("counter-student").innerText = countStudent;
+
+        const keyword = document
+          .getElementById("account-search-box")
+          .value.trim()
+          .toLowerCase();
+        let displayUsers = allGlobalUsers.filter((u) => {
+          const matchName = u.fullName
+            ? u.fullName.toLowerCase().includes(keyword)
+            : false;
+          const matchGmail = u.uid
+            ? u.uid.toLowerCase().includes(keyword)
+            : false;
+          const matchPhone = u.phone
+            ? u.phone.toLowerCase().includes(keyword)
+            : false;
+          return matchName || matchGmail || matchPhone;
+        });
+
+        displayUsers = sortUsersByRoleAndName(displayUsers);
+
+        displayUsers.forEach((u) => {
+          const tr = document.createElement("tr");
+          tr.className = "hover:bg-gray-50/80 transition";
+          tr.innerHTML = `
+            <td class="px-6 py-4 font-medium text-gray-900">${u.uid}</td>
+            <td class="px-6 py-4 font-semibold text-slate-700">${u.fullName}</td>
+            <td class="px-6 py-4 text-gray-500">${u.phone}</td>
+            <td>
+              <span class="px-2.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider ${
+                u.role === "admin"
+                  ? "bg-rose-50 text-rose-700 border border-rose-200"
+                  : u.role === "teacher"
+                    ? "bg-amber-50 text-amber-700 border border-amber-200"
+                    : "bg-blue-50 text-blue-700 border border-blue-200"
+              }">${u.role}</span>
+            </td>
+            <td class="px-6 py-4 text-gray-500 font-bold">${u.grade}</td>
+            <td class="px-6 py-4 text-center space-x-2 whitespace-nowrap">
+              <button class="btn-edit-acc text-indigo-600 hover:text-indigo-900 font-semibold p-1" data-id="${u.uid}"><i class="fas fa-edit"></i> Sửa</button>
+              <button class="btn-del-acc text-rose-600 hover:text-rose-900 font-semibold p-1" data-id="${u.uid}"><i class="fas fa-trash-alt"></i> Xóa</button>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+
+        allGlobalUsers.forEach((u) => {
+          if (u.role === "teacher") {
+            teacherSelect.innerHTML += `<option value="${u.uid}">${u.fullName} (${u.uid})</option>`;
+          }
+        });
+
+        document.querySelectorAll(".btn-edit-acc").forEach((b) => {
+          b.addEventListener("click", (e) => {
+            const id = e.currentTarget.getAttribute("data-id");
+            const d = allGlobalUsers.find((x) => x.uid === id);
+            if (d) {
+              document.getElementById("acc-uid").value = d.uid;
+              document.getElementById("acc-uid").disabled = true;
+              document.getElementById("acc-password").value = d.password || "";
+              document.getElementById("acc-name").value = d.fullName;
+              document.getElementById("acc-phone").value = d.phone;
+              document.getElementById("acc-role").value = d.role;
+              document.getElementById("acc-grade").value = d.grade || "";
+              document
+                .getElementById("btn-cancel-edit-acc")
+                .classList.remove("hidden");
+              document.getElementById("form-account-title").innerHTML =
+                `<i class="fas fa-user-edit text-amber-600"></i> Hiệu Chỉnh Tài Khoản: ${d.uid}`;
+              document
+                .getElementById("form-account-container")
+                .scrollIntoView({ behavior: "smooth" });
+            }
+          });
+        });
+
+        document.querySelectorAll(".btn-del-acc").forEach((b) => {
+          b.addEventListener("click", async (e) => {
+            const id = e.currentTarget.getAttribute("data-id");
+            if (id === "admin@gmail.com") {
+              return showToast(
+                "Không thể xóa tài khoản Admin tối cao!",
+                "error",
+              );
+            }
+            if (confirm(`Bạn chắc chắn muốn xóa tài khoản ${id}?`)) {
+              await deleteDoc(doc(db, "users", id));
+              showToast("Đã xóa tài khoản.");
+              await refreshAllDataCollections();
+            }
+          });
+        });
+      }
+
+      document
+        .getElementById("account-search-box")
+        .addEventListener("input", renderAccountsTable);
+
+      // ==========================================
+      // XỬ LÝ LỚP HỌC & MÔN HỌC (TAB CLASSES)
+      // ==========================================
+
+      function populateClassGradeCombobox() {
+        const gradeSelect = document.getElementById("cls-grade-combobox");
+        const currentSelected = gradeSelect.value;
+        gradeSelect.innerHTML = '<option value="">-- Chọn Khối lớp --</option>';
+
+        const uniqueGrades = new Set();
+        allGlobalUsers.forEach((u) => {
+          if (u.role === "student" && u.grade && u.grade !== "Không") {
+            uniqueGrades.add(u.grade.trim());
+          }
+        });
+
+        const sortedGrades = Array.from(uniqueGrades).sort();
+        sortedGrades.forEach((g) => {
+          gradeSelect.innerHTML += `<option value="${g}">Khối Học Lớp ${g}</option>`;
+        });
+
+        if (currentSelected && sortedGrades.includes(currentSelected)) {
+          gradeSelect.value = currentSelected;
+        }
+      }
+
+      document
+        .getElementById("cls-grade-combobox")
+        .addEventListener("change", () => {
+          renderDropdownStudentsList();
+        });
+
+      document
+        .getElementById("dropdown-student-search")
+        .addEventListener("input", () => {
+          renderDropdownStudentsList(false);
+        });
+
+      function renderDropdownStudentsList(resetSearch = true) {
+        const selectedGrade =
+          document.getElementById("cls-grade-combobox").value;
+        const container = document.getElementById(
+          "cls-students-checkbox-container",
+        );
+        const badge = document.getElementById("lbl-selected-students-count");
+        const searchInput = document.getElementById("dropdown-student-search");
+
+        if (resetSearch) searchInput.value = "";
+        const searchKeyword = searchInput.value.trim().toLowerCase();
+
+        if (!selectedGrade) {
+          container.innerHTML = `<p class="text-xs text-gray-400 italic col-span-2">Vui lòng chọn khối lớp phía trên để xuất danh sách học sinh.</p>`;
+          badge.innerText = "Vui lòng chọn khối lớp trước để tải học sinh...";
+          badge.className = "truncate text-gray-400 font-normal";
+          return;
+        }
+
+        let filteredStudents = allGlobalUsers.filter((u) => {
+          if (u.role !== "student" || u.grade !== selectedGrade) return false;
+          if (searchKeyword)
+            return u.fullName
+              ? u.fullName.toLowerCase().includes(searchKeyword)
+              : false;
+          return true;
+        });
+
+        filteredStudents = filteredStudents.sort((a, b) => {
+          return getLastNameForSort(a.fullName).localeCompare(
+            getLastNameForSort(b.fullName),
+            "vi",
+          );
+        });
+
+        container.innerHTML = "";
+        if (filteredStudents.length === 0) {
+          container.innerHTML = `<p class="text-xs text-rose-500 italic col-span-2">Không có học sinh nào thuộc khối ${selectedGrade} phù hợp.</p>`;
+          return;
+        }
+
+        filteredStudents.forEach((st) => {
+          const div = document.createElement("div");
+          div.className =
+            "flex items-center gap-2 p-2 rounded-lg bg-gray-50 hover:bg-indigo-50/60 border border-gray-100 transition cursor-pointer";
+
+          let isChecked = false;
+          if (currentEditingClassId) {
+            const cls = allGlobalClasses.find(
+              (c) => c.classId === currentEditingClassId,
+            );
+            if (cls && cls.students && cls.students.includes(st.uid))
+              isChecked = true;
+          }
+
+          div.innerHTML = `
+            <input type="checkbox" name="cls-students-checked" value="${st.uid}" id="cb-stud-${st.uid}" class="rounded text-indigo-600 focus:ring-indigo-500 w-4 h-4 cursor-pointer" ${isChecked ? "checked" : ""}>
+            <label for="cb-stud-${st.uid}" class="text-xs font-semibold text-gray-700 flex-1 cursor-pointer select-none">
+              ${st.fullName} <span class="text-gray-400 font-normal text-[10px]">(${st.uid})</span>
+            </label>
+          `;
+
+          div
+            .querySelector("input")
+            .addEventListener("change", updateSelectedStudentsCountBadge);
+          container.appendChild(div);
+        });
+
+        updateSelectedStudentsCountBadge();
+      }
+
+      const dropdownBtn = document.getElementById(
+        "btn-toggle-student-dropdown",
+      );
+      const dropdownWrapper = document.getElementById(
+        "cls-students-checkbox-container-wrapper",
+      );
+      const dropdownArrow = document.getElementById("icon-dropdown-arrow");
+
+      dropdownBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const isHidden = dropdownWrapper.classList.contains("hidden");
+        if (isHidden) {
+          dropdownWrapper.classList.remove("hidden");
+          dropdownArrow.classList.add("rotate-180");
+        } else {
+          dropdownWrapper.classList.add("hidden");
+          dropdownArrow.classList.remove("rotate-180");
+        }
+      });
+
+      document.addEventListener("click", (e) => {
+        if (
+          !dropdownWrapper.contains(e.target) &&
+          !dropdownBtn.contains(e.target)
+        ) {
+          dropdownWrapper.classList.add("hidden");
+          dropdownArrow.classList.remove("rotate-180");
+        }
+      });
+
+      function updateSelectedStudentsCountBadge() {
+        const checked = document.querySelectorAll(
+          'input[name="cls-students-checked"]:checked',
+        );
+        const badge = document.getElementById("lbl-selected-students-count");
+        if (checked.length === 0) {
+          badge.innerText = "Chọn học sinh tham gia lớp học...";
+          badge.className = "truncate text-gray-400 font-normal";
+        } else {
+          badge.innerText = `Đã tích chọn đúng ${checked.length} học sinh học khối này`;
+          badge.className = "truncate text-indigo-700 font-bold";
+        }
+      }
+
+      document
+        .getElementById("class-form")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const classId = document.getElementById("cls-id").value.trim();
+          const className = document.getElementById("cls-name").value.trim();
+          const grade = document.getElementById("cls-grade-combobox").value;
+          const teacherInCharge = document.getElementById("cls-teacher").value;
+          const studentsArr = [];
+
+          document
+            .querySelectorAll('input[name="cls-students-checked"]:checked')
+            .forEach((cb) => {
+              studentsArr.push(cb.value);
+            });
+
+          try {
+            await setDoc(doc(db, "classes", classId), {
+              classId,
+              className,
+              grade,
+              teacherInCharge,
+              students: studentsArr,
+            });
+            showToast("Thiết lập dữ liệu cấu trúc lớp học hoàn tất!");
+            document.getElementById("class-form").reset();
+            document.getElementById("cls-id").disabled = false;
+            currentEditingClassId = null;
+            document
+              .getElementById("btn-cancel-edit-cls")
+              .classList.add("hidden");
+            document.getElementById("form-class-title").innerHTML =
+              `<i class="fas fa-folder-plus text-indigo-600"></i> Thiết Lập Lớp Học Mới`;
+            renderDropdownStudentsList();
+            await refreshAllDataCollections();
+          } catch (err) {
+            showToast("Lỗi lưu lớp học: " + err.message, "error");
+          }
+        });
+
+      document
+        .getElementById("btn-cancel-edit-cls")
+        .addEventListener("click", () => {
+          document.getElementById("class-form").reset();
+          document.getElementById("cls-id").disabled = false;
+          currentEditingClassId = null;
+          document
+            .getElementById("btn-cancel-edit-cls")
+            .classList.add("hidden");
+          document.getElementById("form-class-title").innerHTML =
+            `<i class="fas fa-folder-plus text-indigo-600"></i> Thiết Lập Lớp Học Mới`;
+          renderDropdownStudentsList();
+        });
+
+      function renderClassesTable(classesList) {
+        const tbody = document.getElementById("classes-table-body");
+        tbody.innerHTML = "";
+
+        const classFilterCombobox = document.getElementById(
+          "class-filter-combobox",
+        );
+        const savedFilterVal = classFilterCombobox.value;
+        classFilterCombobox.innerHTML =
+          '<option value="all">-- Hiển thị tất cả lớp --</option>';
+
+        const scoreFilterCombobox = document.getElementById(
+          "score-class-filter-combobox",
+        );
+        scoreFilterCombobox.innerHTML =
+          '<option value="all">-- Tất cả học sinh --</option>';
+
+        if (classesList.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="6" class="px-6 py-8 text-center text-gray-400 italic">Không tìm thấy lớp học nào trên Firestore.</td></tr>`;
+          return;
+        }
+
+        classesList.forEach((c) => {
+          const validStudentsCount = c.students
+            ? c.students.filter((sid) =>
+                allGlobalUsers.some(
+                  (u) => u.uid === sid && u.role === "student",
+                ),
+              ).length
+            : 0;
+
+          const tr = document.createElement("tr");
+          tr.className = "hover:bg-indigo-50/50 transition cursor-pointer";
+          tr.setAttribute(
+            "title",
+            "Bấm vào dòng này để xem chi tiết thành viên lớp học động!",
+          );
+          tr.innerHTML = `
+            <td class="px-6 py-4 font-bold text-indigo-700">${c.classId}</td>
+            <td class="px-6 py-4 font-semibold text-gray-800">${c.className}</td>
+            <td class="px-6 py-4 text-gray-500 font-bold">${c.grade}</td>
+            <td class="px-6 py-4 text-gray-600 italic font-medium">${c.teacherInCharge || "Chưa phân công"}</td>
+            <td class="px-6 py-4 font-bold text-emerald-600">${validStudentsCount} học viên</td>
+            <td class="px-6 py-4 text-center space-x-2 whitespace-nowrap" onclick="event.stopPropagation();">
+              <button class="btn-edit-cls text-indigo-600 hover:text-indigo-900 font-semibold p-1" data-id="${c.classId}"><i class="fas fa-edit"></i> Sửa</button>
+              <button class="btn-del-cls text-rose-600 hover:text-rose-900 font-semibold p-1" data-id="${c.classId}"><i class="fas fa-trash-alt"></i> Xóa</button>
+            </td>
+          `;
+
+          tr.addEventListener("click", () => {
+            openClassDetailsModal(c);
+          });
+          tbody.appendChild(tr);
+
+          classFilterCombobox.innerHTML += `<option value="${c.classId}">${c.className}</option>`;
+          scoreFilterCombobox.innerHTML += `<option value="${c.classId}">${c.className}</option>`;
+        });
+
+        if (
+          savedFilterVal &&
+          classesList.some((x) => x.classId === savedFilterVal)
+        ) {
+          classFilterCombobox.value = savedFilterVal;
+        }
+
+        document.querySelectorAll(".btn-edit-cls").forEach((b) => {
+          b.addEventListener("click", (e) => {
+            const id = e.currentTarget.getAttribute("data-id");
+            const d = allGlobalClasses.find((x) => x.classId === id);
+            if (d) {
+              currentEditingClassId = d.classId;
+              document.getElementById("cls-id").value = d.classId;
+              document.getElementById("cls-id").disabled = true;
+              document.getElementById("cls-name").value = d.className;
+              document.getElementById("cls-grade-combobox").value =
+                d.grade || "";
+              document.getElementById("cls-teacher").value =
+                d.teacherInCharge || "";
+              document
+                .getElementById("btn-cancel-edit-cls")
+                .classList.remove("hidden");
+              document.getElementById("form-class-title").innerHTML =
+                `<i class="fas fa-edit text-amber-600"></i> Sửa Cấu Trúc Lớp: ${d.classId}`;
+              renderDropdownStudentsList(false);
+              document
+                .getElementById("form-class-container")
+                .scrollIntoView({ behavior: "smooth" });
+            }
+          });
+        });
+
+        document.querySelectorAll(".btn-del-cls").forEach((b) => {
+          b.addEventListener("click", async (e) => {
+            const id = e.currentTarget.getAttribute("data-id");
+            if (confirm(`Bạn chắc chắn muốn xóa lớp học ${id}?`)) {
+              await deleteDoc(doc(db, "classes", id));
+              showToast("Đã xóa lớp học thành công.");
+              await refreshAllDataCollections();
+            }
+          });
+        });
+      }
+
+      document
+        .getElementById("class-filter-combobox")
+        .addEventListener("change", (e) => {
+          const val = e.target.value;
+          if (val === "all") renderClassesTable(allGlobalClasses);
+          else
+            renderClassesTable(
+              allGlobalClasses.filter((c) => c.classId === val),
+            );
+        });
+
+      // ==========================================
+      // UI XEM CHI TIẾT LỚP HỌC ĐỘNG (MODAL VIEW)
+      // ==========================================
+
+      const modal = document.getElementById("class-details-modal");
+      let currentModalClassData = null;
+
+      async function openClassDetailsModal(classData) {
+        currentModalClassData = classData;
+        const title = document.getElementById("modal-class-title");
+        const teacherLbl = document.getElementById("modal-class-teacher");
+        const listContainer = document.getElementById("modal-students-list");
+        document.getElementById("modal-search-student").value = "";
+
+        title.innerText = `Chi tiết: ${classData.className} (${classData.classId})`;
+        teacherLbl.innerText = "Đang tải thông tin giáo viên chủ nhiệm...";
+        listContainer.innerHTML = `<tr><td colspan="3" class="px-5 py-4 text-center text-gray-400 italic">Đang tải danh sách thành viên lớp...</td></tr>`;
+
+        modal.classList.remove("hidden");
+        setTimeout(() => {
+          modal.classList.remove("opacity-0");
+          modal.firstElementChild.classList.remove("scale-95");
+        }, 10);
+
+        if (classData.teacherInCharge) {
+          const tData = allGlobalUsers.find(
+            (u) => u.uid === classData.teacherInCharge,
+          );
+          if (tData)
+            teacherLbl.innerText = `Giáo viên chủ nhiệm: ${tData.fullName} (${tData.uid}) - SĐT: ${tData.phone}`;
+          else
+            teacherLbl.innerText = `Giáo viên chủ nhiệm (Gmail): ${classData.teacherInCharge} (Hệ thống không tìm thấy)`;
+        } else {
+          teacherLbl.innerText = "Giáo viên chủ nhiệm: Chưa phân công";
+        }
+
+        activeModalStudents = [];
+        if (classData.students && classData.students.length > 0) {
+          classData.students.forEach((studId) => {
+            const uData = allGlobalUsers.find(
+              (x) => x.uid === studId && x.role === "student",
+            );
+            if (uData) activeModalStudents.push(uData);
+          });
+        }
+        renderModalStudentsTable(activeModalStudents);
+      }
+
+      function renderModalStudentsTable(studentsList) {
+        const listContainer = document.getElementById("modal-students-list");
+        listContainer.innerHTML = "";
+
+        if (studentsList.length === 0) {
+          listContainer.innerHTML = `<tr><td colspan="3" class="px-5 py-4 text-center text-gray-400 italic">Lớp học trống hoặc học sinh đã bị xóa.</td></tr>`;
+          return;
+        }
+
+        studentsList.forEach((sData) => {
+          const tr = document.createElement("tr");
+          tr.className = "hover:bg-gray-50 transition";
+          tr.innerHTML = `
+            <td class="px-5 py-3 font-semibold text-gray-700">${sData.fullName}</td>
+            <td class="px-5 py-3 text-gray-500 font-medium">${sData.uid}</td>
+            <td class="px-5 py-3 text-gray-500">${sData.phone}</td>
+          `;
+          listContainer.appendChild(tr);
+        });
+      }
+
+      document
+        .getElementById("modal-search-student")
+        .addEventListener("input", (e) => {
+          const k = e.target.value.trim().toLowerCase();
+          renderModalStudentsTable(
+            activeModalStudents.filter(
+              (s) =>
+                s.fullName.toLowerCase().includes(k) ||
+                s.uid.toLowerCase().includes(k),
+            ),
+          );
+        });
+
+      document
+        .getElementById("btn-close-modal")
+        .addEventListener("click", () => {
+          modal.classList.add("opacity-0");
+          modal.firstElementChild.classList.add("scale-95");
+          setTimeout(() => modal.classList.add("hidden"), 300);
+          currentModalClassData = null;
+        });
+
+      // ==========================================
+      // XỬ LÝ CHỨC NĂNG QUẢN LÝ ĐIỂM SỐ (TAB SCORES)
+      // ==========================================
+
+      function reCalculateRowData(score15mStr, scorePeriodStr, scoreFinalStr) {
+        const parseArr = (str) =>
+          String(str)
+            .split(",")
+            .map((x) => parseFloat(x.trim()))
+            .filter((num) => !isNaN(num) && num >= 0 && num <= 10);
+
+        const arr15m = parseArr(score15mStr);
+        const period = parseFloat(scorePeriodStr);
+        const final = parseFloat(scoreFinalStr);
+
+        if (arr15m.length === 0 || isNaN(period) || isNaN(final)) {
+          return {
+            gpa: "_ _",
+            rank: "Chưa đủ điểm",
+            colorClass: "bg-gray-50 text-gray-400 border-gray-200",
+          };
+        }
+
+        const sum15m = arr15m.reduce((a, b) => a + b, 0);
+        const avg15m = sum15m / arr15m.length;
+        const gpa = (avg15m + period * 2 + final * 3) / 6;
+        const finalGpa = gpa.toFixed(2);
+
+        let rank = "Yếu";
+        let colorClass = "bg-rose-50 text-rose-700 border-rose-200";
+        if (gpa >= 8.0) {
+          rank = "Giỏi";
+          colorClass = "bg-emerald-50 text-emerald-700 border-emerald-200";
+        } else if (gpa >= 6.5) {
+          rank = "Khá";
+          colorClass = "bg-blue-50 text-blue-700 border-blue-200";
+        } else if (gpa >= 5.0) {
+          rank = "Trung Bình";
+          colorClass = "bg-amber-50 text-amber-700 border-amber-200";
+        }
+        return { gpa: finalGpa, rank, colorClass };
+      }
+
+      function registerInlineEvents() {
+        document.querySelectorAll(".score-data-row").forEach((row) => {
+          const input15m = row.querySelector(".inline-score-15m");
+          const inputPeriod = row.querySelector(".inline-score-period");
+          const inputFinal = row.querySelector(".inline-score-final");
+          const cellGpa = row.querySelector(".cell-gpa");
+          const cellRank = row.querySelector(".cell-rank");
+
+          const onInputHandler = () => {
+            const res = reCalculateRowData(
+              input15m.value,
+              inputPeriod.value,
+              inputFinal.value,
+            );
+            cellGpa.innerText = res.gpa;
+            cellRank.innerHTML = `<span class="px-2.5 py-1 rounded-full text-xs font-bold border ${res.colorClass}">${res.rank}</span>`;
+          };
+
+          if (input15m) input15m.addEventListener("input", onInputHandler);
+          if (inputPeriod)
+            inputPeriod.addEventListener("input", onInputHandler);
+          if (inputFinal) inputFinal.addEventListener("input", onInputHandler);
+        });
+      }
+
+      async function filterAndRenderScoresTable() {
+        if (!currentUserData) return;
+        const role = currentUserData.role;
+        const searchKeyword = document
+          .getElementById("score-search-box")
+          .value.trim()
+          .toLowerCase();
+
+        const scoresMap = {};
+        allGlobalScores.forEach((s) => {
+          scoresMap[s.id] = s;
+        });
+
+        let activeStudents = allGlobalUsers.filter((u) => u.role === "student");
+
+        if (role === "student") {
+          activeStudents = activeStudents.filter(
+            (s) => s.uid === currentUserData.uid,
+          );
+        } else if (role === "admin") {
+          const selectedClassId = document.getElementById(
+            "score-class-filter-combobox",
+          ).value;
+          if (selectedClassId !== "all") {
+            const cls = allGlobalClasses.find(
+              (c) => c.classId === selectedClassId,
+            );
+            if (cls && cls.students)
+              activeStudents = activeStudents.filter((s) =>
+                cls.students.includes(s.uid),
+              );
+            else activeStudents = [];
+          }
+        } else if (role === "teacher") {
+          const myClass = allGlobalClasses.find(
+            (c) => c.teacherInCharge === currentUserData.uid,
+          );
+          if (myClass && myClass.students)
+            activeStudents = activeStudents.filter((s) =>
+              myClass.students.includes(s.uid),
+            );
+          else activeStudents = [];
+        }
+
+        if (searchKeyword) {
+          activeStudents = activeStudents.filter((s) => {
+            const name = s.fullName ? s.fullName.toLowerCase() : "";
+            const email = s.uid ? s.uid.toLowerCase() : "";
+            return (
+              name.includes(searchKeyword) || email.includes(searchKeyword)
+            );
+          });
+        }
+
+        activeStudents = activeStudents.sort((a, b) => {
+          return getLastNameForSort(a.fullName).localeCompare(
+            getLastNameForSort(b.fullName),
+            "vi",
+          );
+        });
+
+        const tbody = document.getElementById("scores-table-body");
+        tbody.innerHTML = "";
+
+        if (activeStudents.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="8" class="px-6 py-8 text-center text-gray-400 italic">Không tìm thấy học sinh phù hợp.</td></tr>`;
+          return;
+        }
+
+        const isReadOnly = role === "student";
+
+        activeStudents.forEach((st) => {
+          const embeddedClass = allGlobalClasses.find(
+            (c) => c.students && c.students.includes(st.uid),
+          );
+          const classNameDisplay = embeddedClass
+            ? embeddedClass.className
+            : "Chưa xếp lớp";
+
+          const finalSubjectName = `${classNameDisplay}`;
+          const subjectId = "sub_tienganh";
+
+          const docId = `score_${st.uid}_${subjectId}`;
+          const sData = scoresMap[docId] || {
+            grades: { fifteenMins: [], onePeriod: "", finalTerm: "" },
+          };
+
+          const raw15m =
+            sData.grades && sData.grades.fifteenMins
+              ? sData.grades.fifteenMins.join(", ")
+              : "";
+          const rawPeriod =
+            sData.grades && sData.grades.onePeriod !== undefined
+              ? sData.grades.onePeriod
+              : "";
+          const rawFinal =
+            sData.grades && sData.grades.finalTerm !== undefined
+              ? sData.grades.finalTerm
+              : "";
+
+          const calculated = reCalculateRowData(raw15m, rawPeriod, rawFinal);
+
+          const tr = document.createElement("tr");
+          tr.className = "hover:bg-gray-50/80 transition score-data-row";
+          tr.setAttribute("data-score-id", docId);
+          tr.setAttribute("data-student-id", st.uid);
+          tr.setAttribute("data-student-name", st.fullName);
+          tr.setAttribute(
+            "data-class-id",
+            embeddedClass ? embeddedClass.classId : "none",
+          );
+          tr.setAttribute("data-subject-id", subjectId);
+          tr.setAttribute("data-subject-name", finalSubjectName);
+
+          tr.innerHTML = `
+            <td class="px-6 py-4">
+              <p class="font-bold text-gray-800">${st.fullName}</p>
+              <p class="text-xs text-gray-400 font-medium">${st.uid}</p>
+            </td>
+            <td class="px-6 py-4 font-semibold text-indigo-700">${classNameDisplay}</td>
+            <td class="px-6 py-4 text-slate-700 font-black italic bg-indigo-50/30">${finalSubjectName}</td>
+            <td class="px-4 py-3">
+              <input type="text" class="inline-score-15m w-full border rounded-lg px-2 py-1 text-center font-bold text-gray-700 outline-none focus:border-indigo-500 bg-gray-50/50" value="${raw15m}" ${isReadOnly ? "disabled" : ""} placeholder="vd: 8, 9">
+            </td>
+            <td class="px-4 py-3">
+              <input type="number" step="0.1" min="0" max="10" class="inline-score-period w-full border rounded-lg px-2 py-1 text-center font-bold text-gray-700 outline-none focus:border-indigo-500 bg-gray-50/50" value="${rawPeriod}" ${isReadOnly ? "disabled" : ""}>
+            </td>
+            <td class="px-4 py-3">
+              <input type="number" step="0.1" min="0" max="10" class="inline-score-final w-full border rounded-lg px-2 py-1 text-center font-bold text-gray-700 outline-none focus:border-indigo-500 bg-gray-50/50" value="${rawFinal}" ${isReadOnly ? "disabled" : ""}>
+            </td>
+            <td class="px-6 py-4 font-black text-sm text-indigo-600 cell-gpa">${calculated.gpa}</td>
+            <td class="px-6 py-4 cell-rank">
+              <span class="px-2.5 py-1 rounded-full text-xs font-bold border ${calculated.colorClass}">${calculated.rank}</span>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+
+        registerInlineEvents();
+      }
+
+      document
+        .getElementById("btn-bulk-save-scores")
+        .addEventListener("click", async () => {
+          const rows = document.querySelectorAll(".score-data-row");
+          if (rows.length === 0) {
+            showToast("Không có dòng dữ liệu điểm nào để lưu trữ!", "error");
+            return;
+          }
+
+          if (
+            !confirm(
+              "Hệ thống sẽ cập nhật và đồng bộ điểm số lên Cloud Firestore. Xác nhận lưu?",
+            )
+          )
+            return;
+
+          let successCount = 0;
+          try {
+            for (const row of rows) {
+              const docId = row.getAttribute("data-score-id");
+              const studentId = row.getAttribute("data-student-id");
+              const studentName = row.getAttribute("data-student-name");
+              const classId = row.getAttribute("data-class-id");
+              const subjectId = row.getAttribute("data-subject-id");
+              const subjectName = row.getAttribute("data-subject-name");
+
+              const score15mRaw = row.querySelector(".inline-score-15m").value;
+              const scorePeriodRaw = row.querySelector(
+                ".inline-score-period",
+              ).value;
+              const scoreFinalRaw = row.querySelector(
+                ".inline-score-final",
+              ).value;
+
+              const parseArr = (str) =>
+                String(str)
+                  .split(",")
+                  .map((x) => parseFloat(x.trim()))
+                  .filter((num) => !isNaN(num) && num >= 0 && num <= 10);
+
+              const fifteenMins = parseArr(score15mRaw);
+              const onePeriod =
+                scorePeriodRaw !== "" ? parseFloat(scorePeriodRaw) : "";
+              const finalTerm =
+                scoreFinalRaw !== "" ? parseFloat(scoreFinalRaw) : "";
+
+              const calculated = reCalculateRowData(
+                score15mRaw,
+                scorePeriodRaw,
+                scoreFinalRaw,
+              );
+              const gpa =
+                calculated.gpa !== "_ _" ? parseFloat(calculated.gpa) : 0;
+              const classification = calculated.rank;
+
+              await setDoc(doc(db, "scores", docId), {
+                id: docId,
+                studentId,
+                studentName,
+                classId,
+                subjectId,
+                subjectName,
+                gpa,
+                classification,
+                grades: { fifteenMins, onePeriod, finalTerm },
+              });
+              successCount++;
+            }
+
+            showToast(
+              `Đồng bộ thành công ${successCount} bản ghi bảng điểm lên Firestore!`,
+            );
+            await refreshAllDataCollections();
+          } catch (error) {
+            showToast(
+              "Lỗi cấu trúc dữ liệu lưu điểm: " + error.message,
+              "error",
+            );
+          }
+        });
+
+      document
+        .getElementById("score-search-box")
+        .addEventListener("input", filterAndRenderScoresTable);
+      document
+        .getElementById("score-class-filter-combobox")
+        .addEventListener("change", filterAndRenderScoresTable);
+      document
+        .getElementById("btn-refresh")
+        .addEventListener("click", refreshAllDataCollections);
+    </script>
+  </body>
+</html>
